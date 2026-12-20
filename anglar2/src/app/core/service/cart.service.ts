@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { IProducts } from '../apiroot/Interface/http';
 import { NotifecationsService } from './notifecations.service';
+import { storageGet, storageSet } from './browser-storage';
 
 // Angular service for managing cart operations
 
@@ -13,7 +14,7 @@ export class CartService {
   // BehaviorSubject to keep track of cart item count
   getCartCount: BehaviorSubject<number> = new BehaviorSubject(
     (
-      JSON.parse(localStorage.getItem('cartState') ?? '[]') as IProducts[]
+      JSON.parse(storageGet('cartState') ?? '[]') as IProducts[]
     ).length
   );
 
@@ -28,14 +29,14 @@ export class CartService {
    * @param product The product to add
    */
   addToCart(product: IProducts): void {
-    const storedCart = localStorage.getItem('cartState');
+    const storedCart = storageGet('cartState');
     const cart: IProducts[] = storedCart ? JSON.parse(storedCart) : [];
 
     // Check if product is already in cart
     if (!this.isAddedToCart(product)) {
       product.isaddtocart = true;
       cart.push(product);
-      localStorage.setItem('cartState', JSON.stringify(cart));
+      storageSet('cartState', JSON.stringify(cart));
       this._notifecationsService.showSuccess('Success', 'Item added to cart');
       this.getCartCount.next(cart.length);
     } else {
@@ -49,7 +50,7 @@ export class CartService {
    * @returns True if product is in cart, false otherwise
    */
   isAddedToCart(product: IProducts): boolean {
-    const storedCart = localStorage.getItem('cartState');
+    const storedCart = storageGet('cartState');
     const cartState: IProducts[] = storedCart ? JSON.parse(storedCart) : [];
     return cartState.some((item: IProducts) => item.id === product.id);
   }

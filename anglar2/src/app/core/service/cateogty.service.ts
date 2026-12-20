@@ -1,33 +1,23 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { baseUrlporduct } from '../apiroot/baseUrl';
+import { Observable, of } from 'rxjs';
+import { IProducts } from '../apiroot/Interface/http';
+import { DEMO_CATEGORIES, DEMO_PRODUCTS } from '../data/demo-catalog';
 
-// Angular service for handling category-related API requests
-
+// CateogtyService serves demo categories/products from the bundled catalog.
+// Response shapes match the former API: { categories } and { products }.
 @Injectable({
   providedIn: 'root'
 })
 export class CateogtyService {
-
-  constructor(private _HttpClient: HttpClient) {}
-
-  /**
-   * Fetch all categories from the API.
-   * @returns Observable<any> - List of all categories.
-   */
-  getAllCategory(): Observable<any> {
-    return this._HttpClient.get(`${baseUrlporduct}/category`);
+  getAllCategory(): Observable<{ categories: string[] }> {
+    return of({ categories: [...DEMO_CATEGORIES] });
   }
 
-  /**
-   * Fetch a specific category by type from the API.
-   * @param typeCategory - The type of category to fetch.
-   * @returns Observable<any> - The requested category data.
-   */
-  getSpecificCategory(typeCategory: string): Observable<any> {
-    return this._HttpClient.get(`${baseUrlporduct}/category`, {
-      params: { type: typeCategory },
+  getSpecificCategory(typeCategory: string): Observable<{ products: IProducts[] }> {
+    return of({
+      products: DEMO_PRODUCTS
+        .filter((product) => product.category === typeCategory)
+        .map((product) => ({ ...product })),
     });
   }
 }

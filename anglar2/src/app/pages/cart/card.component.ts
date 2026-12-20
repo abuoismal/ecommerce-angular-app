@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { storageGet, storageRemove } from '../../core/service/browser-storage';
 import { IProducts } from '../../core/apiroot/Interface/http';
 import { DataViewModule } from 'primeng/dataview';
 import { ButtonModule } from 'primeng/button';
@@ -21,7 +22,7 @@ export class CartComponent implements OnInit {
 
   // On component initialization, load cart products from localStorage
   ngOnInit(): void {
-    const cartState = localStorage.getItem('cartState');
+    const cartState = storageGet('cartState');
     if (cartState !== null) {
       this.allCartProducts = JSON.parse(cartState);
     }
@@ -29,7 +30,7 @@ export class CartComponent implements OnInit {
 
   // Clears the cart both in localStorage and in the component state
   clearCart(): void {
-    localStorage.removeItem('cartState');
+    storageRemove('cartState');
     this.allCartProducts = [];
   }
 }

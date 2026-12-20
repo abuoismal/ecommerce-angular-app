@@ -1,4 +1,5 @@
 import { UserDataService } from './../../app/core/service/user-data.servics';
+import { storageGet, storageRemove } from '../../app/core/service/browser-storage';
 import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { MenuItem } from 'primeng/api';
 import { MenubarModule } from 'primeng/menubar';
@@ -77,15 +78,15 @@ export class UserNavComponent implements OnInit {
 
   // Subscribe to the cart count from CartService
   getUserCartCount(): void {
-    const id = localStorage.getItem('token') ?? '';
+    const id = storageGet('token') ?? '';
     this._cartService.getCartCount.subscribe((next) => (this.cartCount = next));
   }
 
   // Perform logout: call auth service, clear localStorage, navigate to login
   logout(): void {
     this._auth.logout().subscribe((next: any) => {
-      localStorage.removeItem('token');
-      localStorage.removeItem('username');
+      storageRemove('token');
+      storageRemove('username');
       this.router.navigate(['auth/login']);
     });
   }
